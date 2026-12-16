@@ -96,7 +96,7 @@ export default function RetrospectSession() {
     handleSseMessageRef.current = handleSseMessage;
   });
 
-  const syncCurrentQuestion = async () => {
+  const syncCurrentQuestion = async (preserveActiveState = false) => {
     try {
       const res = await getCurrentQuestion(diaryId);
       if (res.status === 'READY_TO_COMPLETE') {
@@ -110,7 +110,10 @@ export default function RetrospectSession() {
         setUiState('PROCESSING');
       }
     } catch {
-      setUiState('ERROR');
+      const activeStates: ReflectionUiState[] = ['RECORDING', 'RECORDED', 'UPLOADING'];
+      if (!preserveActiveState || !activeStates.includes(uiStateRef.current)) {
+        setUiState('ERROR');
+      }
     }
   };
 
@@ -121,7 +124,7 @@ export default function RetrospectSession() {
 
     const controller = subscribeDiarySSE(diaryId, {
       onMessage: (eventName, envelope) => handleSseMessageRef.current(eventName, envelope),
-      onError: () => { void syncCurrentQuestion(); },
+      onError: () => { void syncCurrentQuestion(true); },
     });
     sseAbortRef.current = controller;
     void syncCurrentQuestion();
