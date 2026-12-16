@@ -19,13 +19,15 @@ export default function RetrospectLoading() {
   const { diaryId: diaryIdParam } = useParams<{ diaryId: string }>();
   const diaryId = Number(diaryIdParam);
   const calledRef = useRef(false);
+  const activeRef = useRef(true);
   const contextDataRef = useRef(location.state as DiaryContextState | null);
 
   useEffect(() => {
+    activeRef.current = true;
+
     if (!diaryId || calledRef.current) return;
     calledRef.current = true;
 
-    let active = true;
     const delay = new Promise<void>((resolve) => setTimeout(resolve, 3000));
 
     const run = async () => {
@@ -40,7 +42,7 @@ export default function RetrospectLoading() {
             longitude: ctx.longitude,
           });
         } catch {
-          if (active) navigate(-1);
+          if (activeRef.current) navigate(-1);
           return;
         }
       }
@@ -50,7 +52,7 @@ export default function RetrospectLoading() {
         delay,
       ]);
 
-      if (!active) return;
+      if (!activeRef.current) return;
 
       if (sessionResult.status === 'rejected') {
         const status = (sessionResult.reason as { status?: number })?.status;
@@ -66,8 +68,7 @@ export default function RetrospectLoading() {
     void run();
 
     return () => {
-      active = false;
-      calledRef.current = false;
+      activeRef.current = false;
     };
   }, [diaryId, navigate]);
 
