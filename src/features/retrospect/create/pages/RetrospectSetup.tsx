@@ -5,7 +5,7 @@ import BackHeaderLayout from '@/shared/components/BackHeaderLayout';
 import TextLayout from '@/shared/components/TextLayout';
 import ButtonPair from '@/shared/components/ButtonPair';
 import CloseCircleIcon from '@/shared/components/icons/CloseCircleIcon';
-import { startDiary, createDiaryContext } from '@/features/retrospect/create/api/diaryApi';
+import { startDiary } from '@/features/retrospect/create/api/diaryApi';
 
 import galleryIcon from '@/assets/icons/gallery.svg';
 import quoteIcon from '@/assets/icons/quote-down-square.svg';
@@ -84,14 +84,13 @@ export default function RetrospectSetup() {
       }
 
       const { diaryId } = await startDiary(diaryDate);
-
-      await createDiaryContext(diaryId, {
-        memo: content.trim() || undefined,
-        images: files.filter((f): f is File => f !== null),
-        ...locationRef.current,
+      navigate(`/retrospect-loading/${diaryId}`, {
+        state: {
+          memo: content.trim() || undefined,
+          images: files.filter((f): f is File => f !== null),
+          ...locationRef.current,
+        },
       });
-
-      navigate(`/retrospect-loading/${diaryId}`);
     } catch {
       setError('회고를 시작하지 못했습니다. 잠시 후 다시 시도해주세요.');
       setIsSubmitting(false);
@@ -111,9 +110,9 @@ export default function RetrospectSetup() {
       }
 
       const { diaryId } = await startDiary(diaryDate);
-
-      await createDiaryContext(diaryId, { ...locationRef.current });
-      navigate(`/retrospect-loading/${diaryId}`);
+      navigate(`/retrospect-loading/${diaryId}`, {
+        state: { ...locationRef.current },
+      });
     } catch {
       setError('회고를 시작하지 못했습니다. 잠시 후 다시 시도해주세요.');
       setIsSubmitting(false);
