@@ -30,7 +30,7 @@ export default function RetrospectLoading() {
   useEffect(() => {
     activeRef.current = true;
 
-    if (!diaryId || calledRef.current) return;
+    if (!diaryId || calledRef.current) return () => { activeRef.current = false; };
     calledRef.current = true;
 
     const delay = new Promise<void>((resolve) => setTimeout(resolve, 3000));
